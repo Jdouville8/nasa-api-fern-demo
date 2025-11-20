@@ -1,0 +1,124 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "NASA APOD API",
+    "version": "1.0.0",
+    "description": "Access NASA's Astronomy Picture of the Day (APOD) service.\nEach day a different image or photograph of our universe is featured,\nalong with a brief explanation written by a professional astronomer."
+  },
+  "servers": [
+    {
+      "url": "https://api.nasa.gov",
+      "description": "NASA API Server"
+    }
+  ],
+  "paths": {
+    "/planetary/apod": {
+      "get": {
+        "operationId": "getApod",
+        "summary": "Get Astronomy Picture of the Day",
+        "description": "Retrieve the Astronomy Picture of the Day for a specific date or today",
+        "parameters": [
+          {
+            "name": "api_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Your NASA API key"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "The date of the APOD to retrieve (YYYY-MM-DD). Defaults to today."
+          },
+          {
+            "name": "hd",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Retrieve the URL for the high resolution image"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApodResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid parameters"
+          },
+          "403": {
+            "description": "Forbidden - invalid API key"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApodResponse": {
+        "type": "object",
+        "properties": {
+          "copyright": {
+            "type": "string",
+            "description": "The name of the copyright holder"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the APOD"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "The explanation of the image written by an astronomer"
+          },
+          "hdurl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL of the high-resolution image"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": ["image", "video"],
+            "description": "The type of media (image or video)"
+          },
+          "service_version": {
+            "type": "string",
+            "description": "The version of the APOD API"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the image"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL of the image or video"
+          }
+        },
+        "required": [
+          "date",
+          "explanation",
+          "media_type",
+          "title",
+          "url"
+        ]
+      }
+    }
+  }
+}

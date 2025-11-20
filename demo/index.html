@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA APOD - Space Grabber</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 3em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .controls input {
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .controls button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .controls button:hover {
+            background: #764ba2;
+        }
+        
+        #apod-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #apod-title {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        #apod-date {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        #apod-image {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        #apod-explanation {
+            line-height: 1.8;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        
+        #apod-copyright {
+            font-style: italic;
+            color: #aaa;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            font-size: 1.5em;
+            padding: 40px;
+        }
+        
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ff4444;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Space Grabber</h1>
+        <p class="subtitle">NASA's Astronomy Picture of the Day - Powered by Fern SDK</p>
+        
+        <div class="controls">
+            <input type="date" id="date-picker" />
+            <button onclick="fetchAPOD()">Get APOD</button>
+            <button onclick="fetchToday()">Today's APOD</button>
+        </div>
+        
+        <div id="apod-container">
+            <div class="loading">👆 Select a date or click "Today's APOD" to get started!</div>
+        </div>
+    </div>
+    
+
+    <!-- New Fern SDK -->
+    <script type="module" src="app.js"></script>
+
+    <!-- Old script originally written in TypeScript -->
+    <!-- <script type="module">
+        // Import your SDK (we'll need to set this up)
+        // For now, we'll use fetch directly, then replace with SDK
+        const NASA_API_KEY = '0VpqOwo33nIw8fTxGJVHkb8XjyQ3tbYH0JPYV0d1';
+        
+        window.fetchAPOD = async function() {
+            const date = document.getElementById('date-picker').value;
+            const container = document.getElementById('apod-container');
+            
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+            
+            try {
+                const url = `https://api.nasa.gov/planetary/apod?api_key=${NASA_API_KEY}${date ? '&date=' + date : ''}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                displayAPOD(data);
+            } catch (error) {
+                container.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        window.fetchToday = function() {
+            document.getElementById('date-picker').value = '';
+            fetchAPOD();
+        }
+        
+        window.displayAPOD = function(data) {
+            const container = document.getElementById('apod-container');
+            container.innerHTML = `
+                <h2 id="apod-title">${data.title}</h2>
+                <p id="apod-date">📅 ${data.date}</p>
+                ${data.media_type === 'image' 
+                    ? `<img id="apod-image" src="${data.url}" alt="${data.title}" />`
+                    : `<iframe width="100%" height="500" src="${data.url}" frameborder="0" allowfullscreen></iframe>`
+                }
+                <p id="apod-explanation">${data.explanation}</p>
+                ${data.copyright ? `<p id="apod-copyright">📷 Copyright: ${data.copyright}</p>` : ''}
+            `;
+        }
+        
+        // Set max date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date-picker').max = today;
+        document.getElementById('date-picker').value = today;
+    </script> -->
+</body>
+</html>
